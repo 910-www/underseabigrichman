@@ -1,440 +1,547 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Undersea Big Rich Man</title>
-<style>
-:root {
-    --bg-color: #2c2c2c; --text-main: #333333;
-    --accent-red: #a63d40; --accent-blue: #2b5c8f; --accent-green: #386641; 
-}
-/* 阻斷手機瀏覽器預防橡皮筋回彈與誤觸放大 */
-* { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-body { 
-    font-family: -apple-system, "PingFang TC", sans-serif; 
-    background-color: var(--bg-color); color: var(--text-main); 
-    padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    height: 100vh; height: -webkit-fill-available; overflow: hidden;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>COMEBUY配料記憶</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro TC", "SF Pro Display", "PingFang TC", "Helvetica Neue", "Microsoft JhengHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        html, body {
+            background-color: #f7fafc;
+            color: #2d3748;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
 
-#game-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 6px; height: 100%; justify-content: space-between; }
+        body {
+            padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-/* 頂部精簡資訊欄 */
-.top-status-bar {
-    width: 100%; background: rgba(255, 255, 255, 0.96); 
-    display: flex; flex-direction: column; padding: 6px 8px; 
-    border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.3); gap: 4px;
-}
-.status-row-top { display: flex; justify-content: space-between; align-items: center; }
-.center-turn { font-size: 13px; font-weight: 900; background: #222; color: #fff; padding: 2px 8px; border-radius: 4px; }
-#dice-result { font-weight: bold; color: var(--accent-red); font-size: 13px; }
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            padding: 24px 16px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            margin-top: 5px;
+            word-wrap: break-word;
+        }
 
-#choice-overlay { display: none; text-align: center; padding: 4px; background: #fff3cd; color: #856404; font-size: 11px; font-weight: bold; border-radius: 4px; animation: flash 0.8s infinite alternate; }
-@keyframes flash { from { opacity: 0.6; } to { opacity: 1; } }
+        h1 {
+            color: #2b6cb0;
+            font-size: 22px;
+            margin: 0 0 6px 0;
+            letter-spacing: 0.5px;
+        }
 
-.center-scores { display: flex; justify-content: space-around; width: 100%; background: #e9e9e9; padding: 3px; border-radius: 5px; }
-.score-item { text-align: center; flex: 1; font-weight: bold; font-size: 12px; }
-.center-hp { font-size: 9px; color: #333; background: #fafaf8; padding: 4px; border-radius: 4px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; text-align: center; font-weight: bold; }
+        .subtitle {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
 
-/* 棋盤滿版適應 */
-.board-wrapper {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 4px;
-    background: #1a1a1a;
-    padding: 5px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-}
+        /* 主選單按鈕 */
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 10px;
+        }
 
-.quadrant {
-    background: #ffffff;
-    border: 1px solid #333;
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    grid-template-rows: repeat(7, 1fr);
-    position: relative;
-}
+        .btn-menu {
+            background: linear-gradient(135deg, #3182ce, #2b6cb0);
+            color: white; border: none; padding: 18px 16px;
+            border-radius: 16px; font-size: 16px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(49, 130, 206, 0.25);
+            transition: transform 0.05s ease;
+        }
+        .btn-menu:active { transform: scale(0.96); }
 
-/* 縮小圈圈格子防手機擠壓疊格 */
-.cell { 
-    background: #ffffff; 
-    border: 1px solid #444;
-    border-radius: 50%; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    width: 88%; height: 88%;
-    justify-self: center; align-self: center;
-    position: relative;
-}
+        .btn-menu.master {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            box-shadow: 0 4px 12px rgba(56, 161, 105, 0.25);
+        }
+        .btn-menu.fill {
+            background: linear-gradient(135deg, #d69e2e, #b7791f);
+            box-shadow: 0 4px 12px rgba(214, 158, 46, 0.25);
+        }
+        .btn-menu.hell {
+            background: linear-gradient(135deg, #e53e3e, #9b2c2c);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.25);
+        }
+        .btn-menu.cheat {
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            box-shadow: 0 4px 12px rgba(74, 85, 104, 0.25);
+        }
 
-.cell.selectable-path {
-    border: 2.5px solid #d97706 !important;
-    background: #fef3c7 !important;
-    box-shadow: 0 0 6px #f59e0b;
-    transform: scale(1.08);
-    z-index: 50;
-}
+        /* 遊戲計分板 */
+        .score-board {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #ebf8ff; padding: 14px 18px; border-radius: 14px;
+            font-size: 15px; font-weight: bold; color: #2b6cb0; margin-bottom: 12px;
+        }
 
-/* 隊伍配色與終點 */
-.cell.start-team0 { background: #fee2e2; border: 1.5px solid var(--accent-red); }
-.cell.start-team1 { background: #e0f2fe; border: 1.5px solid var(--accent-blue); }
-.cell.start-team2 { background: #f0fdf4; border: 1.5px solid var(--accent-green); }
-.cell.station { font-size: 8px; text-align: center; font-weight: 900; border: 1.5px solid #111; border-radius: 25%; }
-.cell.station-t0 { background: #fee2e2; color: var(--accent-red); }
-.cell.station-t1 { background: #e0f2fe; color: var(--accent-blue); }
-.cell.station-t2 { background: #f0fdf4; color: var(--accent-green); }
-.cell.event-cell { background: #f5f3ff; border: 1px dashed #8b5cf6; }
+        .timer-container { width: 100%; height: 6px; background-color: #edf2f7; border-radius: 3px; margin-bottom: 20px; overflow: hidden; display: none; }
+        .timer-bar { height: 100%; width: 100%; background-color: #ecc94b; transition: width 1s linear; }
+        .timer-bar.danger { background-color: #e53e3e; }
 
-.cell-name { font-size: 8px; font-weight: bold; position: absolute; top: -4px; color: #ccc; transform: scale(0.6); }
-.cell-info { font-size: 11px; line-height: 1; }
+        /* 題目卡片 */
+        .card {
+            background: linear-gradient(135deg, #553c9a, #3b4d9b);
+            color: white; padding: 32px 14px; border-radius: 18px;
+            font-size: 21px; font-weight: bold; margin-bottom: 22px;
+            box-shadow: 0 6px 16px rgba(85, 60, 154, 0.2);
+            min-height: 120px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+        .card .hint {
+            font-size: 12px; color: #e9d8fd; margin-top: 10px; font-weight: normal;
+            background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 20px;
+        }
 
-/* 棋子渲染優化：微調邊距避免擋到中央垃圾圖示 */
-.player-container { display: flex; gap: 0.5px; position: absolute; bottom: 1px; right: 1px; flex-wrap: wrap; justify-content: flex-end; z-index: 10; max-width: 80%; }
-.player-token { width: 9px; height: 9px; border-radius: 50%; color: #fff; font-size: 5px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 0.3px solid #fff; }
-.t0-token { background: var(--accent-red); }
-.t1-token { background: var(--accent-blue); }
-.t2-token { background: var(--accent-green); }
+        /* 選項按鈕區 (選擇題用) */
+        .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+        .btn-opt {
+            background-color: #ffffff; border: 2px solid #e2e8f0; padding: 18px 14px;
+            border-radius: 16px; font-size: 15px; cursor: pointer; text-align: left;
+            font-weight: 600; line-height: 1.4; color: #4a5568;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01); transition: all 0.1s ease; width: 100%;
+        }
+        .btn-opt:active { background-color: #edf2f7; transform: scale(0.98); }
+        .btn-opt.correct { background-color: #c6f6d5 !important; border-color: #38a169 !important; color: #1c452f; animation: pop 0.25s ease; }
+        .btn-opt.wrong { background-color: #fed7d7 !important; border-color: #e53e3e !important; color: #652b2b; animation: shake 0.25s ease; }
 
-/* 下方手機專用大按鈕控制區 */
-.controls { width: 100%; display: flex; flex-direction: column; gap: 4px; background: rgba(255,255,255,0.1); padding: 4px; border-radius: 8px; }
-.action-row { display: flex; gap: 6px; }
-button { flex: 1; height: 44px; font-size: 13px; font-weight: bold; cursor: pointer; background: #ffffff; color: #222; border: none; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-button:active { background: #ddd; }
-button:disabled { background: #555; color: #888; box-shadow: none; }
-#roll-btn { background: #f59e0b; color: white; }
+        /* 數字挖空區塊樣式 */
+        #fill-container { width: 100%; margin-bottom: 16px; text-align: center; display: none; }
+        #fill-formula {
+            font-size: 17px; font-weight: bold; color: #4a5568;
+            line-height: 2.2; margin-bottom: 20px; text-align: center;
+            background: #edf2f7; padding: 15px 10px; border-radius: 12px;
+        }
+        
+        .fill-num-input {
+            width: 55px; padding: 6px 2px; margin: 0 4px;
+            border: 2px solid #cbd5e0; border-radius: 8px;
+            font-size: 16px; font-weight: bold; text-align: center;
+            color: #2b6cb0; outline: none; background: white;
+            -webkit-user-select: auto; user-select: auto;
+            transition: all 0.2s;
+        }
+        .fill-num-input:focus { border-color: #3182ce; box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2); }
+        .fill-num-input.correct { border-color: #38a169; background-color: #c6f6d5; color: #1c452f; }
+        .fill-num-input.wrong { border-color: #e53e3e; background-color: #fed7d7; color: #652b2b; }
 
-/* 卡片滾動滑動手感提升 */
-.hand-container { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; -webkit-overflow-scrolling: touch; }
-.hand-container::-webkit-scrollbar { display: none; } /* 隱藏難看的滾動條 */
-.card-option { min-width: 85px; max-width: 85px; border: 1px solid #444; border-radius: 6px; padding: 4px; background: #333; color: #fff; text-align: center; }
-.card-option.selected { border: 2px solid #f59e0b; background: #444; }
-.card-option b { font-size: 10px; display: block; margin-bottom: 2px; }
-.card-option span { font-size: 8px; color: #ccc; display: block; line-height: 1.1; transform: scale(0.9); }
+        .fill-submit {
+            width: 100%; padding: 16px; background-color: #4a5568; color: white;
+            border: none; border-radius: 14px; font-size: 16px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(74, 85, 104, 0.25); margin-bottom: 10px;
+        }
+        .fill-submit:active { transform: scale(0.98); }
+        .fill-feedback { margin-top: 10px; font-size: 16px; font-weight: bold; line-height: 1.5; }
 
-#judge-box { display:none; position:fixed; top:45%; left:50%; transform:translate(-50%,-50%); background:white; padding:16px; border:2px solid #333; z-index:2000; text-align:center; border-radius:12px; width: 85%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-</style>
+        .next-btn {
+            background-color: #3182ce; color: white; border: none; width: 100%;
+            padding: 16px; font-size: 16px; border-radius: 14px; cursor: pointer;
+            font-weight: bold; display: none; box-shadow: 0 4px 12px rgba(49, 130, 206, 0.25);
+        }
+
+        /* 行動小抄區 */
+        .cheat-sheet { text-align: left; max-height: 55vh; overflow-y: auto; margin-top: 15px; padding-right: 4px; -webkit-overflow-scrolling: touch; }
+        .cheat-item { border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
+        .cheat-title { font-weight: bold; color: #2b6cb0; font-size: 15px; }
+        .cheat-detail { font-size: 14px; color: #4a5568; margin-top: 4px; }
+        .cheat-hint { font-size: 11px; color: #a0aec0; margin-top: 2px; }
+
+        .back-btn { background-color: #718096; color: white; border: none; width: 100%; padding: 14px; font-size: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; cursor: pointer; }
+        .summary, #game-view, #cheat-view { display: none; }
+        .restart-btn { background-color: #38a169; color: white; border: none; width: 100%; padding: 16px; font-size: 16px; border-radius: 14px; font-weight: bold; margin-top: 15px; cursor: pointer; }
+
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
 </head>
 <body>
-<div id="game-container">
-    <div class="top-status-bar">
-        <div class="status-row-top">
-            <div id="current-turn" class="center-turn">P1 回合</div>
-            <div id="dice-result"></div>
-        </div>
-        <div id="choice-overlay">🗺️ 請直接點擊棋盤上閃爍黃光的圓圈！</div>
-        <div class="center-scores">
-            <div class="score-item" style="color:var(--accent-red)">G：<span id="t0-score">0</span></div>
-            <div class="score-item" style="color:var(--accent-blue)">B：<span id="t1-score">0</span></div>
-            <div class="score-item" style="color:var(--accent-green)">G：<span id="t2-score">0</span></div>
-        </div>
-        <div id="p-hp-info" class="center-hp">加載中...</div>
-    </div>
 
-    <div class="board-wrapper">
-        <div class="quadrant" id="quad-1"></div>
-        <div class="quadrant" id="quad-2"></div>
-        <div class="quadrant" id="quad-3"></div>
-        <div class="quadrant" id="quad-4"></div>
-    </div>
-
-    <div id="judge-box">
-        <h3 id="judge-title" style="font-size:14px;">事件判定</h3>
-        <p id="judge-desc" style="margin:8px 0; font-size:11px; color:#555;">請猜拳後輸入結果：</p>
-        <div style="display:flex; gap:10px; justify-content:center;">
-            <button onclick="handleJudge(true)" style="background:#2e7d32; color:white; height: 36px; font-size:12px;">贏了(+2)</button>
-            <button onclick="handleJudge(false)" style="background:#c62828; color:white; height: 36px; font-size:12px;">輸了(+1)</button>
-        </div>
-    </div>
-
-    <div class="controls">
-        <div class="hand-container" id="hand-cards"></div>
-        <div class="action-row">
-            <button id="roll-btn" onclick="rollDice()">🎲 擲骰子</button>
-            <button id="card-btn" onclick="playCard()" disabled>🧬 使用卡片</button>
-            <button id="skip-card-btn" onclick="skipCard()" disabled>結束回合</button>
-        </div>
+<div class="container" id="menu-view">
+    <h1>COMEBUY配料記憶</h1>
+    <div class="menu-grid">
+        <button class="btn-menu" onclick="initGame('normal')">⏱️ 每日快速抽考 (10題)</button>
+        <button class="btn-menu master" onclick="initGame('master')">🏆 完整精熟測驗 (全24題 / 無計時)</button>
+        <button class="btn-menu fill" onclick="initGame('fill')">✍️ 終極填空大魔王 (挖空配方數字)</button>
+        <button class="btn-menu hell" onclick="initGame('hell')">🔥 新人魔鬼總考 (全24題 + 限時)</button>
+        <button class="btn-menu cheat" onclick="openCheatSheet()">📖 行動配料小抄 </button>
     </div>
 </div>
 
+<div class="container" id="game-view">
+    <h1 id="game-title">每日快速抽考</h1>
+    <div class="subtitle" id="game-subtitle">請選出正確的材料配比</div>
+    <div class="score-board">
+        <div>題號: <span id="current-q">1</span> / <span id="total-q">10</span></div>
+        <div id="timer-text" style="color: #dd6b20; display: none;">倒數: 15s</div>
+        <div>分數: <span id="score">0</span></div>
+    </div>
+    <div class="timer-container" id="timer-container">
+        <div class="timer-bar" id="timer-bar"></div>
+    </div>
+    <div class="card">
+        <div id="question-text">載入中...</div>
+        <div class="hint" id="question-hint"></div>
+    </div>
+    
+    <!-- 選擇題區塊 -->
+    <div class="options" id="options-container"></div>
+
+    <!-- 挖空數字區塊 -->
+    <div id="fill-container">
+        <div id="fill-formula"></div>
+        <button id="fill-submit" class="fill-submit" onclick="checkFillAnswer()">確定送出</button>
+        <div id="fill-feedback" class="fill-feedback" style="display:none;"></div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">下一題 👉</button>
+</div>
+
+<div class="container" id="cheat-view">
+    <h1>行動配料小抄</h1>
+    <div class="cheat-sheet" id="cheat-sheet-list"></div>
+    <button class="back-btn" onclick="backToMenu()">返回主選單 ↩</button>
+</div>
+
+<div class="container summary" id="summary-view">
+    <h1>特訓結束！</h1>
+    <p style="font-size: 16px; margin: 15px 0;">最終正確率：<br><strong id="final-score" style="color: #38a169; font-size: 42px;">0</strong> 分</p>
+    <div id="evaluation-text" style="font-weight: bold; color: #4a5568; margin-bottom: 25px; font-size: 15px; padding: 0 10px; line-height: 1.5;"></div>
+    <button class="restart-btn" onclick="backToMenu()">回到主選單 🔄</button>
+</div>
+
 <script>
-// 所有原本的核心 JavaScript 邏輯完全保留，僅將按鈕禁用的文字與反應速度進行了手機端的防快點優化。
-const garbageTypes = [
-    { key: "tire", name: "輪胎", score: 5, icon: "🛞" }, { key: "net", name: "漁網", score: 4, icon: "🕸️" },
-    { key: "bag", name: "塑膠袋", score: 3, icon: "🛍️" }, { key: "bottle", name: "寶特瓶", score: 2, icon: "🍾" },
-    { key: "straw", name: "吸管", score: 1, icon: "🥤" }
-];
-const cardPool = [
-    { id: "shrimp", name: "🦐 爆炸蝦", desc: "自由前進 2 格，並撿起" }, { id: "shark", name: "🦈 冰凍鯊", desc: "自由前進 4 格，並撿起" },
-    { id: "starfish", name: "⭐ 生命星", desc: "回復自身 1 HP" }, { id: "whale", name: "🐋 鯨補給", desc: "全隊伍 HP 補滿" },
-    { id: "turtle", name: "🐢 龜甲萬", desc: "保護隊伍一輪" }, { id: "octopus", name: "🐙 章魚墨", desc: "隨機對手停一輪" },
-    { id: "shell", name: "🐚 貝感心", desc: "傳送至最近垃圾格,並撿起" }
-];
-const eventPool = [
-    { id: "evt_whale", name: "擱淺鯨魚", desc: "猜拳決定積分" }, { id: "evt_straw", name: "海龜吸管", desc: "自己得分對手走" },
-    { id: "evt_oil", name: "海底漏油", desc: "扣HP且限步" }, { id: "evt_net", name: "纏繞漁網", desc: "隨機對手被困" },
-    { id: "evt_sonar", name: "聲納干擾", desc: "下輪限步 1 步" }, { id: "evt_earthquake", name: "海牛翻身", desc: "位置大風吹" },
-    { id: "evt_turtles", name: "30萬海龜", desc: "失去 3 個積分" }
-];
-
-let currentTurnPlayer = 0; let selectedCardIndex = null; let globalMaxSteps = 3; let globalSonarEffect = 0; let pendingJudgePlayer = null;
-let remainingSteps = 0;
-
-const players = [
-    { id: 1, name: "P1", team: 0, hp: 5, position: 101, trap: false, bag: [] }, { id: 2, name: "P2", team: 0, hp: 5, position: 101, trap: false, bag: [] },
-    { id: 3, name: "P3", team: 1, hp: 5, position: 401, trap: false, bag: [] }, { id: 4, name: "P4", team: 1, hp: 5, position: 401, trap: false, bag: [] },
-    { id: 5, name: "P5", team: 2, hp: 5, position: 301, trap: false, bag: [] }, { id: 6, name: "P6", team: 2, hp: 5, position: 301, trap: false, bag: [] }
-];
-const teams = [{ score: 0, hand: [] }, { score: 0, hand: [] }, { score: 0, hand: [] }];
-
-const mapConfig = [
-    // --- 🟥 左上卡片 (red - quad: 1) ---
-    { id: 101, quad: 1, x: 4, y: 1, name: "起1", type: "start-team0", next: [103] },
-    { id: 102, quad: 1, x: 3, y: 2, name: "0", type: "ocean", next: [104] },
-    { id: 103, quad: 1, x: 4, y: 2, name: "0", type: "ocean", next: [102, 105] },
-    { id: 104, quad: 1, x: 2, y: 3, name: "0", type: "ocean", next: [107, 102] },
-    { id: 105, quad: 1, x: 5, y: 3, name: "0", type: "ocean", next: [109, 103] },
-    { id: 106, quad: 1, x: 1, y: 4, name: "0", type: "ocean", next: [107] },
-    { id: 107, quad: 1, x: 2, y: 4, name: "0", type: "ocean", next: [104, 108, 106] },
-    { id: 108, quad: 1, x: 3, y: 4, name: "0", type: "ocean", next: [111, 107] },
-    { id: 109, quad: 1, x: 6, y: 4, name: "0", type: "ocean", next: [110, 105, 112] },
-    { id: 110, quad: 1, x: 7, y: 4, name: "0", type: "ocean", next: [109, 201] },
-    { id: 111, quad: 1, x: 4, y: 5, name: "0", type: "ocean", next: [113, 108] },
-    { id: 112, quad: 1, x: 6, y: 5, name: "0", type: "ocean", next: [114, 109] },
-    { id: 113, quad: 1, x: 4, y: 6, name: "0", type: "ocean", next: [115, 111] },
-    { id: 114, quad: 1, x: 6, y: 6, name: "0", type: "ocean", next: [116, 112] },
-    { id: 115, quad: 1, x: 4, y: 7, name: "0", type: "ocean", next: [116, 205] },
-    { id: 116, quad: 1, x: 7, y: 7, name: "終2", type: "station station-t0", next: [114] },
-
-    // --- ⚪ 右上卡片 (white - quad: 2) ---
-    { id: 201, quad: 2, x: 1, y: 4, name: "0", type: "ocean", next: [202, 110] },
-    { id: 202, quad: 2, x: 2, y: 3, name: "0", type: "ocean", next: [203, 201] },
-    { id: 203, quad: 2, x: 3, y: 3, name: "0", type: "ocean", next: [206, 202] },
-    { id: 204, quad: 2, x: 4, y: 1, name: "0", type: "ocean", next: [205] },
-    { id: 205, quad: 2, x: 4, y: 2, name: "0", type: "ocean", next: [206, 204] },
-    { id: 206, quad: 2, x: 4, y: 3, name: "0", type: "ocean", next: [207, 205, 203] },
-    { id: 207, quad: 2, x: 4, y: 4, name: "0", type: "ocean", next: [208, 206] },
-    { id: 208, quad: 2, x: 4, y: 5, name: "0", type: "ocean", next: [209, 207, 211] },
-    { id: 209, quad: 2, x: 4, y: 6, name: "0", type: "ocean", next: [210, 208] },
-    { id: 210, quad: 2, x: 4, y: 7, name: "0", type: "ocean", next: [209, 413] },
-    { id: 211, quad: 2, x: 5, y: 5, name: "0", type: "ocean", next: [212, 208] },
-    { id: 212, quad: 2, x: 6, y: 4, name: "0", type: "ocean", next: [213, 211] },
-    { id: 213, quad: 2, x: 7, y: 4, name: "0", type: "ocean", next: [212] },
-
-    // --- 🟩 左下卡片 (green - quad: 3) ---
-    { id: 301, quad: 3, x: 4, y: 7, name: "起3", type: "start-team2", next: [302] },
-    { id: 302, quad: 3, x: 4, y: 6, name: "0", type: "ocean", next: [303] },
-    { id: 303, quad: 3, x: 4, y: 5, name: "0", type: "ocean", next: [304, 302] },
-    { id: 304, quad: 3, x: 5, y: 4, name: "0", type: "ocean", next: [305, 303, 307] },
-    { id: 305, quad: 3, x: 6, y: 4, name: "0", type: "ocean", next: [306, 304] },
-    { id: 306, quad: 3, x: 7, y: 4, name: "0", type: "ocean", next: [307, 407] },
-    { id: 307, quad: 3, x: 5, y: 3, name: "0", type: "ocean", next: [308, 309, 304] },
-    { id: 308, quad: 3, x: 6, y: 2, name: "0", type: "ocean", next: [314, 307] },
-    { id: 309, quad: 3, x: 4, y: 2, name: "0", type: "ocean", next: [307, 311, 310] },
-    { id: 310, quad: 3, x: 4, y: 1, name: "0", type: "ocean", next: [309, 115] },
-    { id: 311, quad: 3, x: 3, y: 2, name: "0", type: "ocean", next: [309, 312] },
-    { id: 312, quad: 3, x: 2, y: 3, name: "0", type: "ocean", next: [313] },
-    { id: 313, quad: 3, x: 1, y: 4, name: "0", type: "ocean", next: [312] },
-    { id: 314, quad: 3, x: 7, y: 1, name: "終1", type: "station station-t2", next: [308] },
-
-    // --- 🟦 右下卡片 (blue - quad: 4) ---
-    { id: 401, quad: 4, x: 4, y: 7, name: "起2", type: "start-team1", next: [402] },
-    { id: 402, quad: 4, x: 4, y: 6, name: "0", type: "ocean", next: [403] },
-    { id: 403, quad: 4, x: 4, y: 5, name: "0", type: "ocean", next: [404] },
-    { id: 404, quad: 4, x: 3, y: 4, name: "0", type: "ocean", next: [405, 408] },
-    { id: 405, quad: 4, x: 3, y: 3, name: "0", type: "ocean", next: [404, 411, 415] },
-    { id: 406, quad: 4, x: 5, y: 3, name: "0", type: "ocean", next: [415, 409] },
-    { id: 407, quad: 4, x: 1, y: 4, name: "0", type: "ocean", next: [408, 306] },
-    { id: 408, quad: 4, x: 2, y: 4, name: "0", type: "ocean", next: [407, 404] },
-    { id: 410, quad: 4, x: 7, y: 4, name: "0", type: "ocean", next: [409] },
-    { id: 411, quad: 4, x: 2, y: 2, name: "0", type: "ocean", next: [414, 405] },
-    { id: 412, quad: 4, x: 4, y: 2, name: "0", type: "ocean", next: [413, 415] },
-    { id: 413, quad: 4, x: 4, y: 1, name: "0", type: "ocean", next: [412, 210] },
-    { id: 409, quad: 4, x: 6, y: 4, name: "0", type: "ocean", next: [410, 406] }, 
-    { id: 415, quad: 4, x: 4, y: 3, name: "0", type: "ocean", next: [406, 405, 412] },
-    { id: 414, quad: 4, x: 1, y: 1, name: "終3", type: "station station-t1", next: [411] }
+const dataset = [
+    { name: "養樂多綠茶", hint: "果茶類 (G:150/100, 糖:50/40)", ans: "多多 2瓶/1.5瓶" },
+    { name: "百香搖果樂 (500/350)", hint: "果茶類 (G:150/100, 糖:40/30)", ans: "百J 2/1.5刻度, 百籽 1/1刻度" },
+    { name: "蘋果冰茶", hint: "果茶類 (生飲水 G:150/100, R:100/80, 糖:40/30)", ans: "LJ 10/10cc, 蘋果露 3/2.5刻度" },
+    { name: "鳳梨冰茶", hint: "果茶類 (生飲水 G:150/100, R:100/80, 糖:20/10)", ans: "鳳梨醬 4.5/4刻度" },
+    { name: "檸檬紅/綠 / 熱檸茶", hint: "果茶類 (茶:150/100, 糖(半)40+4下 / (半)30+4下)", ans: "液糖+紅蔗, LJ 50/40cc" },
+    { name: "玉荷冰綠", hint: "果茶類 (G:200/150, 糖:40/30)", ans: "荔J 3.5/3刻度" },
+    { name: "芭樂檸檬綠", hint: "果茶類 (G:150/100, 糖(半)75/60 (微)45/36)", ans: "芭樂汁 100/80cc, LJ 20/15cc" },
+    { name: "話梅冰綠", hint: "果茶類 (G:250/200, 糖(半)50/40)", ans: "話梅 4/3顆" },
+    { name: "話梅檸檬綠", hint: "果茶類 (G:200/150, 糖(半)60+4下 / 50+4下)", ans: "液糖+紅蔗, LJ 50/40cc, 話梅 3/2顆" },
+    { name: "葡萄柚綠茶 (500/350)", hint: "夏季限定 (G:150/100, 糖:50/40)", ans: "柚J 150/100cc" },
+    { name: "青檸芭樂QQ (500/350)", hint: "夏季限定 (生飲水:150/100, 糖:50/40)", ans: "LJ 10/10cc, 柚J 150/100cc" },
+    { name: "金芒果優酪", hint: "夏季限定 (生飲水:250/200, 糖:40/30)", ans: "優酪乳 80/65cc, 芒果膏 4/3刻度" },
+    { name: "暖薑茶", hint: "冬季限定 (熱水:200/150, R:50/40)", ans: "薑母 4/3刻度" },
+    { name: "暖薑奶茶 / 升級鮮奶", hint: "冬季限定 (熱水:200/150, R:50/40)", ans: "M粉 4/3, 鮮奶 150/120, 薑母 4/3刻度" },
+    { name: "黑糖薑汁可可 / 桂圓紅棗", hint: "冬季限定 (熱水:200/150)", ans: "薑母或桂圓 4/3刻度" },
+    { name: "紫米可可 (500/350)", hint: "冬季限定 (熱水:150/100, 糖:30/20)", ans: "巧粉 2/1.5匙, 冰:1.5/1刻度, 熱:2/1.5刻度" },
+    { name: "紫米奶茶 (500/350)", hint: "冬季限定 (R 冰:150/100 熱:300/250)", ans: "液糖+紅蔗 10+2下, M粉 冰4/3 熱5/4" },
+    { name: "檸檬原汁", hint: "其他系列 (生飲水:250/200, 糖(半)40/30)", ans: "液糖, LJ 60/50cc" },
+    { name: "百香冰茶", hint: "其他系列 (R/G:200/150, 糖:50/40)", ans: "百J 2.5/2刻度, 百籽 1/1刻度" },
+    { name: "觀音厚奶 (500)", hint: "其他系列 (濃(A):150 熱(D):350, 糖:40+2下)", ans: "液糖+紅蔗, 淡淡(cc) 80" },
+    { name: "仙草凍拿鐵", hint: "其他系列 (糖:20/10)", ans: "鮮奶 230/130cc" },
+    { name: "珍珠鮮奶", hint: "其他系列 (糖:10/10)", ans: "鮮奶 冰250/200cc 熱400/300cc" },
+    { name: "檸檬多多", hint: "其他系列 (生飲水:150/120, 糖:60/50)", ans: "LJ 30/20cc, 多多 2/1.5瓶" },
+    { name: "檸檬綠茶", hint: "其他系列 (熱熱9G 冰:260/210, 糖(半)40+4下)", ans: "LJ 20/15cc" }
 ];
 
-function showMsg(m, cb) { if(m) setTimeout(() => { alert(m); if(cb) cb(); }, 100); }
+let currentQuestionIndex = 0;
+let score = 0;
+let selectedQuestions = [];
+let hasAnswered = false;
+let gameMode = 'normal';
 
-function initMapData() {
-    mapConfig.forEach(cell => {
-        if (cell.type === "ocean") {
-            let rand = Math.random();
-            if (rand < 0.12) { cell.type = "event-cell"; cell.name = "⚡"; }
-            else if (rand < 0.45) { cell.garbage = { ...garbageTypes[Math.floor(Math.random() * garbageTypes.length)] }; }
-        }
-    });
+let timeLeft = 15;
+let timerId = null;
+const SECONDS_PER_QUESTION = 15;
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
 }
 
-function renderBoard() {
-    for(let i=1; i<=4; i++) document.getElementById(`quad-${i}`).innerHTML = "";
-    mapConfig.forEach(d => {
-        const parent = document.getElementById(`quad-${d.quad}`);
-        if (!parent) return;
-        const div = document.createElement("div"); 
-        div.className = `cell ${d.type}`; div.id = `cell-${d.id}`;
-        div.style.gridColumn = d.x; div.style.gridRow = d.y;
-        div.innerHTML = `<span class="cell-name">${d.name}</span><div class="cell-info">${d.garbage ? d.garbage.icon : ''}</div><div class="player-container"></div>`;
-        parent.appendChild(div);
-    });
-    updateUI();
-}
-
-function updateUI() {
-    document.querySelectorAll('.player-container').forEach(el => el.innerHTML = '');
-    players.forEach(p => {
-        const container = document.querySelector(`#cell-${p.position} .player-container`);
-        if (container) {
-            const t = document.createElement("div"); t.className = `player-token t${p.team}-token`; t.innerText = p.name;
-            container.appendChild(t);
-        }
-    });
-    for (let i = 0; i < 3; i++) document.getElementById(`t${i}-score`).innerText = teams[i].score;
-    document.getElementById("p-hp-info").innerHTML = players.map(p => `<div>${p.name}:${p.hp}❤ ${p.trap?'🕸️':''}(🎒${p.bag.length}/3)</div>`).join("");
-    document.getElementById("current-turn").innerText = `${players[currentTurnPlayer].name} 的回合`;
-    renderHand();
-}
-
-function processPlayerMovement(player, steps) {
-    remainingSteps = steps;
-    document.getElementById("roll-btn").disabled = true;
-    executeStepByStep(player);
-}
-
-function executeStepByStep(player) {
-    if (remainingSteps <= 0) {
-        checkGrid(player);
-        if (!pendingJudgePlayer) endMovePhase();
-        return;
-    }
-
-    let cellData = mapConfig.find(c => c.id === player.position);
-    if (!cellData || !cellData.next || cellData.next.length === 0) {
-        remainingSteps = 0;
-        endMovePhase();
-        return;
-    }
-
-    if (cellData.next.length === 1) {
-        player.position = cellData.next[0];
-        remainingSteps--;
-        updateUI();
-        setTimeout(() => { executeStepByStep(player); }, 220); // 手機端輕微加快跑格速度
+function initGame(mode) {
+    gameMode = mode;
+    score = 0;
+    currentQuestionIndex = 0;
+    
+    document.getElementById('timer-container').style.display = 'none';
+    document.getElementById('timer-text').style.display = 'none';
+    document.getElementById('options-container').style.display = 'flex';
+    document.getElementById('fill-container').style.display = 'none';
+    
+    if (mode === 'normal') {
+        document.getElementById('game-title').innerText = "⏱️ 每日快速抽考";
+        document.getElementById('game-subtitle').innerText = "請選出正確的材料配比";
+        selectedQuestions = shuffle([...dataset]).slice(0, 10);
+    } else if (mode === 'master') {
+        document.getElementById('game-title').innerText = "🏆 完整精熟測驗";
+        document.getElementById('game-subtitle').innerText = "請選出正確的材料配比";
+        selectedQuestions = shuffle([...dataset]);
+    } else if (mode === 'fill') {
+        document.getElementById('game-title').innerText = "✍️ 終極填空大魔王";
+        document.getElementById('game-subtitle').innerText = "請將正確的數字填入空格中！";
+        document.getElementById('options-container').style.display = 'none';
+        document.getElementById('fill-container').style.display = 'block';
+        selectedQuestions = shuffle([...dataset]);
     } else {
-        document.getElementById("choice-overlay").style.display = "block";
-        cellData.next.forEach(nextId => {
-            const targetCell = document.getElementById(`cell-${nextId}`);
-            if (targetCell) {
-                targetCell.classList.add("selectable-path");
-                targetCell.onclick = () => {
-                    clearSelectionUI();
-                    player.position = nextId;
-                    remainingSteps--;
-                    updateUI();
-                    executeStepByStep(player);
-                };
-            }
+        document.getElementById('game-title').innerText = "🔥 新人魔鬼總考";
+        document.getElementById('game-subtitle').innerText = "請選出正確的材料配比";
+        document.getElementById('timer-container').style.display = 'block';
+        document.getElementById('timer-text').style.display = 'block';
+        selectedQuestions = shuffle([...dataset]);
+    }
+    
+    document.getElementById('total-q').innerText = selectedQuestions.length;
+    document.getElementById('menu-view').style.display = 'none';
+    document.getElementById('game-view').style.display = 'block';
+    showQuestion();
+}
+
+function showQuestion() {
+    hasAnswered = false;
+    document.getElementById('next-btn').style.display = 'none';
+    
+    let currentQ = selectedQuestions[currentQuestionIndex];
+    document.getElementById('current-q').innerText = currentQuestionIndex + 1;
+    document.getElementById('score').innerText = score;
+    document.getElementById('question-text').innerText = currentQ.name;
+    document.getElementById('question-hint').innerText = currentQ.hint;
+
+    if (gameMode === 'fill') {
+        // 同時支援整數與小數點挖空
+        let formulaHtml = currentQ.ans.replace(/\d+(\.\d+)?/g, (match) => {
+            return `<input type="tel" pattern="[0-9.]*" class="fill-num-input" data-ans="${match}">`;
+        });
+        
+        document.getElementById('fill-formula').innerHTML = formulaHtml;
+        document.getElementById('fill-submit').style.display = 'block';
+        document.getElementById('fill-feedback').style.display = 'none';
+        
+        const firstInput = document.querySelector('.fill-num-input');
+        if(firstInput) firstInput.focus();
+
+    } else {
+        let options = [currentQ.ans];
+        let wrongPool = dataset.filter(item => item.ans !== currentQ.ans).map(item => item.ans);
+        shuffle(wrongPool);
+        
+        for (let i = 0; i < 3; i++) {
+            if (wrongPool[i]) options.push(wrongPool[i]);
+        }
+        shuffle(options);
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        options.forEach(opt => {
+            const button = document.createElement('button');
+            button.className = 'btn-opt';
+            button.innerText = opt;
+            button.onclick = () => checkAnswer(button, opt, currentQ.ans);
+            optionsContainer.appendChild(button);
         });
     }
-}
 
-function clearSelectionUI() {
-    document.getElementById("choice-overlay").style.display = "none";
-    document.querySelectorAll('.cell').forEach(el => {
-        el.classList.remove("selectable-path");
-        el.onclick = null;
-    });
-}
-
-function rollDice() {
-    const p = players[currentTurnPlayer];
-    if (p.trap) { showMsg(`${p.name} 脫困成功！`); p.trap = false; endMovePhase(); return; }
-    let m = globalSonarEffect > 0 ? 1 : globalMaxSteps;
-    const dice = Math.floor(Math.random() * m) + 1;
-    document.getElementById("dice-result").innerText = `🎲 擲出 ${dice} 點`;
-    processPlayerMovement(p, dice);
-}
-
-function endMovePhase() {
-    updateUI(); 
-    document.getElementById("roll-btn").disabled = true; 
-    document.getElementById("skip-card-btn").disabled = false;
-    if (globalSonarEffect > 0) globalSonarEffect--;
-    globalMaxSteps = 3;
-}
-
-function checkGrid(player) {
-    const c = mapConfig.find(cfg => cfg.id === player.position);
-    if (!c) return;
-    if(c.type === "ocean" && c.garbage) {
-        if(player.bag.length >= 3) { showMsg(`${player.name} 背包滿了！`); }
-        else { player.bag.push(c.garbage); showMsg(`${player.name} 撿到 ${c.garbage.name}`); c.garbage = null; document.querySelector(`#cell-${player.position} .cell-info`).innerText = ""; }
+    if (gameMode === 'hell') {
+        startTimer();
     }
-    if(c.type.includes("station") && player.bag.length > 0) {
-        let sc = player.bag.reduce((s, g) => s + g.score, 0); teams[player.team].score += sc; player.bag = [];
-        showMsg("安全抵達終點回收站！獲得 " + sc + " 分！");
-    }
-    if(c.type === "event-cell" || c.name === "⚡") {
-        const e = eventPool[Math.floor(Math.random()*eventPool.length)];
-        if(e.id === "evt_whale") { pendingJudgePlayer = player; document.getElementById("judge-box").style.display = "block"; }
-        else {
-            showMsg(`⚡事件：${e.name}\n${e.desc}`);
-            if(e.id === "evt_straw") { teams[player.team].score += 1; }
-            else if(e.id === "evt_oil") { players.forEach(pl => pl.hp = Math.max(0, pl.hp - 1)); globalMaxSteps = 2; }
-            else if(e.id === "evt_net") { let t = players[Math.floor(Math.random()*6)]; if(t.id!==player.id) t.trap = true; }
-            else if(e.id === "evt_sonar") { globalSonarEffect = 2; }
-            else if(e.id === "evt_earthquake") { players.forEach(pl => pl.position = mapConfig[Math.floor(Math.random()*mapConfig.length)].id); }
-            else if(e.id === "evt_turtles") { teams[player.team].score = Math.max(0, teams[player.team].score - 3); }
+}
+
+function checkFillAnswer() {
+    if (hasAnswered) return;
+    hasAnswered = true;
+    
+    let inputs = document.querySelectorAll('.fill-num-input');
+    let allCorrect = true;
+    
+    inputs.forEach(input => {
+        let userVal = input.value.trim();
+        let correctVal = input.dataset.ans;
+        
+        input.disabled = true;
+        
+        if (userVal === correctVal) {
+            input.classList.add('correct');
+        } else {
+            input.classList.add('wrong');
+            input.value = correctVal; 
+            allCorrect = false;
         }
+    });
+    
+    let feedbackEle = document.getElementById('fill-feedback');
+    feedbackEle.style.display = 'block';
+
+    if (allCorrect) {
+        score++;
+        document.getElementById('score').innerText = score;
+        feedbackEle.innerHTML = `✅ 比例完全正確！`;
+        feedbackEle.style.color = '#38a169';
+        if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(40);
+    } else {
+        feedbackEle.innerHTML = `❌ 記錯囉！紅色格子為正確數字`;
+        feedbackEle.style.color = '#e53e3e';
+        if (window.navigator && window.navigator.vibrate) window.navigator.vibrate([80, 40, 80]);
+    }
+    
+    document.getElementById('fill-submit').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'block';
+    
+    setTimeout(() => {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }, 120);
+}
+
+function startTimer() {
+    clearInterval(timerId);
+    timeLeft = SECONDS_PER_QUESTION;
+    updateTimerUI();
+
+    timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerId);
+            handleTimeout();
+        }
+    }, 1000);
+}
+
+function updateTimerUI() {
+    document.getElementById('timer-text').innerText = `倒數: ${timeLeft}s`;
+    const bar = document.getElementById('timer-bar');
+    const percentage = (timeLeft / SECONDS_PER_QUESTION) * 100;
+    bar.style.width = `${percentage}%`;
+
+    if (timeLeft <= 5) {
+        bar.classList.add('danger');
+        document.getElementById('timer-text').style.color = '#e53e3e';
+    } else {
+        bar.classList.remove('danger');
+        document.getElementById('timer-text').style.color = '#dd6b20';
     }
 }
 
-function renderHand() {
-    const box = document.getElementById("hand-cards"); box.innerHTML = "";
-    teams[players[currentTurnPlayer].team].hand.forEach((c, i) => {
-        const d = document.createElement("div"); d.className = `card-option ${selectedCardIndex === i ? 'selected' : ''}`;
-        d.onclick = () => { selectedCardIndex = i; renderHand(); document.getElementById("card-btn").disabled = false; };
-        d.innerHTML = `<b>${c.name}</b><span>${c.desc}</span>`; box.appendChild(d);
+function handleTimeout() {
+    if (hasAnswered) return;
+    hasAnswered = true;
+
+    let currentQ = selectedQuestions[currentQuestionIndex];
+    const buttons = document.querySelectorAll('.btn-opt');
+    buttons.forEach(btn => {
+        if (btn.innerText === currentQ.ans) btn.classList.add('correct');
+    });
+
+    if (window.navigator && window.navigator.vibrate) window.navigator.vibrate([200, 100, 200]);
+
+    document.getElementById('timer-text').innerText = "時間到！❌";
+    document.getElementById('next-btn').style.display = 'block';
+}
+
+function checkAnswer(button, selected, correct) {
+    if (hasAnswered) return;
+    hasAnswered = true;
+
+    clearInterval(timerId);
+
+    const buttons = document.querySelectorAll('.btn-opt');
+    buttons.forEach(btn => {
+        if (btn.innerText === correct) btn.classList.add('correct');
+    });
+
+    if (selected === correct) {
+        score++;
+        document.getElementById('score').innerText = score;
+        if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(40);
+    } else {
+        button.classList.add('wrong');
+        if (window.navigator && window.navigator.vibrate) window.navigator.vibrate([80, 40, 80]);
+    }
+
+    document.getElementById('next-btn').style.display = 'block';
+    
+    setTimeout(() => {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }, 120);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < selectedQuestions.length) {
+        showQuestion();
+    } else {
+        endGame();
+    }
+}
+
+function endGame() {
+    clearInterval(timerId);
+    document.getElementById('game-view').style.display = 'none';
+    document.getElementById('summary-view').style.display = 'block';
+    
+    let finalPercentage = Math.round((score / selectedQuestions.length) * 100);
+    document.getElementById('final-score').innerText = finalPercentage;
+    
+    let evalText = `你在 ${selectedQuestions.length} 題中答對了 ${score} 題。<br><br>`;
+    
+    if (gameMode === 'fill') {
+        if (finalPercentage === 100) evalText += "🤯 神乎其技！數字挖空竟然能全對，你根本是會走路的配方表！";
+        else if (finalPercentage >= 80) evalText += "🔥 實力堅強！自己填數字還能拿高分，代表你已經把配方深深印在腦海裡了！";
+        else if (finalPercentage >= 60) evalText += "👌 有點難對吧？有些冷門品項的克數容易搞混，再多練幾次一定能過關！";
+        else evalText += "💪 挖空題本來就是大魔王！建議先回到「選擇題」模式多看幾次小抄再來挑戰！";
+    } else {
+        if (finalPercentage === 100) evalText += gameMode === 'hell' ? "👑 太神了！在限時魔鬼考中完美通關！這速度與精準度直接升任吧台王！" : "👑 滿分！全 24 題完全難不倒你！可以準備挑戰限時或填空魔鬼考囉！";
+        else if (finalPercentage >= 80) evalText += "👍 表現很棒！大部份的調飲配比都滾瓜爛熟了，實戰時一定可以忙而不亂！";
+        else if (finalPercentage >= 60) evalText += "👌 雖然及格了，但某些不常用的配料還是容易搞混。建議再多看幾次小抄補強一下！";
+        else evalText += "💪 出錯餐會被客訴與浪費食材喔！別灰心，多看幾次小抄熟悉位置再來重測！";
+    }
+    
+    document.getElementById('evaluation-text').innerHTML = evalText;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openCheatSheet() {
+    document.getElementById('menu-view').style.display = 'none';
+    document.getElementById('cheat-view').style.display = 'block';
+    
+    const listContainer = document.getElementById('cheat-sheet-list');
+    listContainer.innerHTML = '';
+    
+    dataset.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'cheat-item';
+        div.innerHTML = `
+            <div class="cheat-title"> ${item.name}</div>
+            <div class="cheat-detail">配方：<strong>${item.ans}</strong></div>
+            <div class="cheat-hint">📌 規格：${item.hint}</div>
+        `;
+        listContainer.appendChild(div);
     });
 }
 
-function playCard() {
-    const p = players[currentTurnPlayer]; const team = teams[p.team]; const c = team.hand[selectedCardIndex];
-    if(c.id === "shrimp") { processPlayerMovement(p, 2); }
-    else if(c.id === "shark") { processPlayerMovement(p, 4); }
-    else {
-        if(c.id === "starfish") { p.hp = Math.min(5, p.hp + 1); }
-        else if(c.id === "whale") { players.filter(pl => pl.team === p.team).forEach(pl => pl.hp = 5); }
-        else if(c.id === "octopus") { let ts = players.filter(pl => pl.team !== p.team); ts[Math.floor(Math.random()*ts.length)].trap = true; }
-        else if(c.id === "shell") { let target = mapConfig.find(cfg => cfg.garbage !== null); if(target) { p.position = target.id; checkGrid(p); } }
-        team.hand.splice(selectedCardIndex, 1); team.hand.push(cardPool[Math.floor(Math.random()*cardPool.length)]);
-        endTurn();
-    }
+function backToMenu() {
+    clearInterval(timerId);
+    document.getElementById('game-view').style.display = 'none';
+    document.getElementById('cheat-view').style.display = 'none';
+    document.getElementById('summary-view').style.display = 'none';
+    document.getElementById('menu-view').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-function handleJudge(win) {
-    const p = pendingJudgePlayer; document.getElementById("judge-box").style.display = "none";
-    teams[p.team].score += win ? 2 : 1; showMsg(win ? "挑戰成功(+2)" : "挑戰失敗(+1)");
-    pendingJudgePlayer = null; endMovePhase();
-}
-
-function skipCard() { endTurn(); }
-function endTurn() {
-    currentTurnPlayer = (currentTurnPlayer + 1) % players.length; selectedCardIndex = null;
-    document.getElementById("roll-btn").disabled = false; document.getElementById("card-btn").disabled = true;
-    document.getElementById("skip-card-btn").disabled = true; document.getElementById("dice-result").innerText = "";
-    updateUI();
-}
-
-initMapData();
-teams.forEach(t => { for(let i=0; i<4; i++) t.hand.push(cardPool[Math.floor(Math.random()*cardPool.length)]); });
-renderBoard();
 </script>
+
 </body>
 </html>
